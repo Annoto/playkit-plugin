@@ -17,6 +17,7 @@ import { throttle } from './util';
 
 import './style.scss';
 
+// eslint-disable-next-line no-useless-assignment -- h is the JSX factory (jsxFactory in tsconfig.json): the JSX below compiles to calls of it
 const h = (KalturaPlayer.ui as any).h;
 
 declare const Annoto: AnnotoMain;
@@ -43,6 +44,7 @@ export class PlaykitAnnotoPlugin extends (KalturaPlayer as any).BasePlugin imple
     // private sidePanelItemId?: number;
 
     static defaultConfig: IAnnotoPlaykitPluginConfig = {};
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a plugin hook: the Kaltura player passes the player, this plugin does not need it
     static isValid(player: IPlaykitPlayer): boolean {
         return true;
     }
@@ -78,7 +80,9 @@ export class PlaykitAnnotoPlugin extends (KalturaPlayer as any).BasePlugin imple
                     this.logger.info('skip automatic boot');
                 }
             })
-            .catch((err) => {});
+            .catch(() => {
+                // keeps a failed init or boot from surfacing as an unhandled rejection in the host page
+            });
     }
 
     getName(): string {
@@ -87,7 +91,9 @@ export class PlaykitAnnotoPlugin extends (KalturaPlayer as any).BasePlugin imple
     dispatchEvent(name: string, payload?: any): void {
         try {
             super.dispatchEvent(name, payload);
-        } catch (err) {}
+        } catch {
+            // a listener that throws must not break the plugin flow
+        }
     }
     updateConfig({ bootstrapUrl, clientId, ...update }: Partial<IAnnotoPlaykitPluginConfig>): void {
         super.updateConfig(update);
@@ -98,7 +104,9 @@ export class PlaykitAnnotoPlugin extends (KalturaPlayer as any).BasePlugin imple
         return this.asyncReady();
     }
 
-    reset(): void {}
+    reset(): void {
+        // intentionally empty: part of the player's plugin interface
+    }
 
     destroy(): void {
         this.removeComponentHandlers();
@@ -198,7 +206,9 @@ export class PlaykitAnnotoPlugin extends (KalturaPlayer as any).BasePlugin imple
     private isInIframe(): boolean {
         try {
             return self !== window.parent;
-        } catch (e) {}
+        } catch {
+            // reading window.parent can throw across origins, which only happens inside an iframe
+        }
         return true;
     }
 
@@ -211,7 +221,7 @@ export class PlaykitAnnotoPlugin extends (KalturaPlayer as any).BasePlugin imple
     }
 
     private get contentWrapEl(): HTMLElement | null {
-        return this.containerEl?.closest('#contentWrap')!;
+        return this.containerEl?.closest('#contentWrap');
     }
 
     private get mediaContainerEl(): HTMLElement | null {
