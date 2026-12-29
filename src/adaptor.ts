@@ -1,22 +1,8 @@
-import {
-    IMediaDetails,
-    IPlayerAdaptorApi,
-    PlayerEventCallback,
-    CaptureUIEventCallback,
-    ITextTrack,
-} from '@annoto/widget-api';
-import {
-    IPlaykitPlayer,
-    PlaykitListenerType,
-    Html5EventType,
-    CustomEventType,
-    IAnnotoPlaykitPlugin,
-} from './interfaces';
-
+import { IMediaDetails, IPlayerAdaptorApi, PlayerEventCallback, CaptureUIEventCallback, ITextTrack } from '@annoto/widget-api';
+import { IPlaykitPlayer, PlaykitListenerType, Html5EventType, CustomEventType, IAnnotoPlaykitPlugin } from './interfaces';
 
 // https://developer.kaltura.com/player/web/getting-started-web
 // https://github.com/kaltura/kaltura-player-js
-
 
 export class PlaykitPlayerAdaptor implements IPlayerAdaptorApi {
     private element?: HTMLElement;
@@ -26,12 +12,9 @@ export class PlaykitPlayerAdaptor implements IPlayerAdaptorApi {
         event: string;
         fn: PlaykitListenerType;
     }[] = [];
-    private captureUIDispose?: (() => void);
+    private captureUIDispose?: () => void;
 
-    constructor(
-        private readonly player: IPlaykitPlayer,
-        private readonly plugin: IAnnotoPlaykitPlugin,
-    ) {
+    constructor(private readonly player: IPlaykitPlayer, private readonly plugin: IAnnotoPlaykitPlugin) {
         this.logger = plugin.logger;
     }
 
@@ -91,19 +74,18 @@ export class PlaykitPlayerAdaptor implements IPlayerAdaptorApi {
         if (mode !== 'showing') {
             return;
         }
-        const tracks: TextTrack[] =  this.player.getTracks(this.player.Track.TEXT)
-            ?.filter(t => t.kind === 'captions' || t.kind === 'subtitles');
+        const tracks: TextTrack[] = this.player.getTracks(this.player.Track.TEXT)?.filter((t) => t.kind === 'captions' || t.kind === 'subtitles');
         if (!tracks?.length) {
             this.logger.info('setDefaultTextTrack - Captions tracks not available');
             return;
         }
         let selectedTrack: TextTrack | undefined;
         if (language) {
-            selectedTrack = tracks.find(t => (t.language || '').toLowerCase() === language.toLowerCase());
+            selectedTrack = tracks.find((t) => (t.language || '').toLowerCase() === language.toLowerCase());
             this.logger.info(`setDefaultTextTrack - Captions for language ${language} not found, fall back to default`);
         }
         if (!selectedTrack) {
-            selectedTrack = tracks.find(t => t.language !== 'off' && (t as any).default) || tracks.find(t => t.language !== 'off');
+            selectedTrack = tracks.find((t) => t.language !== 'off' && (t as any).default) || tracks.find((t) => t.language !== 'off');
         }
         this.player.selectTrack(selectedTrack!);
     }
@@ -112,7 +94,7 @@ export class PlaykitPlayerAdaptor implements IPlayerAdaptorApi {
         const player = this.player;
 
         await player.ready();
-        
+
         const media = player.getMediaConfig();
         const meta = media!.sources.metadata;
         return {
@@ -120,12 +102,12 @@ export class PlaykitPlayerAdaptor implements IPlayerAdaptorApi {
             description: meta.description,
             thumbnails: {
                 default: player.poster,
-            }
+            },
         };
     }
 
     autoplay(): boolean {
-        return !!(this.player.config?.playback?.autoplay);
+        return !!this.player.config?.playback?.autoplay;
     }
 
     fullScreen(): boolean {
@@ -158,7 +140,7 @@ export class PlaykitPlayerAdaptor implements IPlayerAdaptorApi {
     }
 
     onPause(cb: PlayerEventCallback): void {
-        this.on(Html5EventType.PAUSE, cb)
+        this.on(Html5EventType.PAUSE, cb);
     }
 
     onSeek(cb: PlayerEventCallback): void {
@@ -207,14 +189,14 @@ export class PlaykitPlayerAdaptor implements IPlayerAdaptorApi {
         const mouseDownHandler = (ev: MouseEvent) => {
             const { clientX } = ev;
             const rect = progressBarEl.getBoundingClientRect();
-            const timestamp = (clientX - rect.x) / rect.width * this.duration();
+            const timestamp = ((clientX - rect.x) / rect.width) * this.duration();
             cb({ ev, timestamp });
         };
         const keyDownHandler = (ev: KeyboardEvent) => {
             cb({ ev });
         };
 
-        progressBarEl?.addEventListener('mousedown', mouseDownHandler , { capture: true });
+        progressBarEl?.addEventListener('mousedown', mouseDownHandler, { capture: true });
         progressBarEl?.addEventListener('keydown', keyDownHandler, { capture: true });
 
         this.captureUIDispose = () => {
