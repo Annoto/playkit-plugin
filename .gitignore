@@ -43,3 +43,7 @@ jspm_packages
 .idea
 
 dist/
+
+# Claude Code personal files
+.claude/settings.local.json
+CLAUDE.local.md

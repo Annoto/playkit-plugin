@@ -314,7 +314,7 @@ export type IProviderMediaInfoObject = IOVPProviderMediaInfoObject | IOTTProvide
 export interface IProviderMediaConfigObject {
     session: IProviderMediaConfigSessionObject;
     sources: IProviderMediaConfigSourcesObject;
-    plugins: { [plugin: string]: Object };
+    plugins: { [plugin: string]: object };
 }
 
 export interface IProviderMediaConfigSessionObject {
@@ -330,7 +330,7 @@ export interface IProviderMediaConfigSourcesObject {
     duration: number;
     type: string;
     id: string;
-    poster: string | Array<Object>;
+    poster: string | Array<object>;
     dvr: boolean;
     vr?: any;
     metadata: IProviderMediaConfigMetadataObject;
@@ -401,6 +401,7 @@ export interface IPlaykitUiComponent {
     label: string;
     presets: PlaykitUI.ReservedPresetName[];
     area: PlaykitReservedPresetAreaType;
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- mirrors the Kaltura player's own type: a component class or a render function
     get: Function;
     props?: { [key: string]: any };
     beforeComponent?: string;
@@ -436,7 +437,7 @@ export interface IPlaykitUiConfig extends KalturaPlayerTypes.UI {
     showCCButton?: boolean;
     hoverTimeout?: number;
     uiComponents?: IPlaykitUiComponent[];
-    translations?: { [langKey: string]: Object };
+    translations?: { [langKey: string]: object };
     locale?: string;
     components?: {
         seekbar?: unknown;
